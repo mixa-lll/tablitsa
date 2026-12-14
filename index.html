@@ -1006,6 +1006,8 @@ async function toDataUrl(u) {
   try { const b = await (await fetch(u)).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); } catch (e) { return u; }
 }
 // Ссылка без сервера: записи (без картинок) сжимаются прямо в адрес
+// Ссылки для просмотра ведут на отдельный адрес без имени аккаунта
+const SHARE_BASE = 'https://tbl-lxtfma.pages.dev/';
 async function packHash(obj) {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
@@ -1040,7 +1042,7 @@ $('exLink').onclick = async () => {
     // нет своего сервера (например, обычный хостинг) — кладём записи в саму ссылку
     try {
       const lite = rows.map(r => { const x = plain(r); delete x.avatar; delete x.shots; delete x.note; return x; });
-      url = location.origin + location.pathname + '#d=' + await packHash({ tags, rows: lite, at: Date.now() });
+      url = SHARE_BASE + '#d=' + await packHash({ tags, rows: lite, at: Date.now() });
       info = `${n}${filt}. Всё лежит в самой ссылке, без аватарок и скриншотов. Это копия на сейчас: по ссылке её можно только смотреть.`;
       if (url.length > 60000) info += ' Ссылка очень длинная — некоторые мессенджеры могут её обрезать.';
     } catch (er) { return toast('Не получилось создать ссылку'); }
