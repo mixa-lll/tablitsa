@@ -408,7 +408,7 @@ async function save() {
   if (!ready || viewMode) return;
   if (!cloud) {
     try { const tx = (await openIdb()).transaction('kv', 'readwrite'); tx.objectStore('kv').put(db, KEY);
-      tx.onerror = () => toast('Не сохранилось: память браузера заполнена'); }
+      tx.onerror = tx.onabort = () => toast('⚠️ Не сохранилось: память браузера заполнена. Сделайте «Экспорт» → JSON'); }
     catch (e) { toast('Не сохранилось'); }
     return;
   }
@@ -1172,6 +1172,7 @@ render();
     }
     toast('Облако недоступно — сохраняю только в этом браузере');
   }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   db = await localLoad(); db.rows.forEach(norm); ready = true; render();
   $('whereHint').textContent = 'Данные хранятся в этом браузере. JSON — чтобы перенести их на другое устройство.';
 })();
