@@ -546,6 +546,9 @@ function meta(r) {
 const CUR = { USDT: '$', EUR: '€', IDR: 'Rp' }, UNITS = ['г', 'шт'];
 let RATE = 16300; // рупий за 1 $; обновляется из сети, можно поправить руками
 let EUR = 1.08; // долларов за 1 €
+// Ссылки для просмотра ведут на отдельный адрес без имени аккаунта; там таблица только для просмотра
+const SHARE_BASE = 'https://tbl-lxtfma.pages.dev/';
+const VIEW_HOST = location.hostname === 'tbl-lxtfma.pages.dev' || /\.tbl-lxtfma\.pages\.dev$/.test(location.hostname);
 const EMB = window.__EMBED || null; // данные, вшитые в выгруженный HTML-файл
 document.documentElement.classList.remove('static');
 if (EMB) { // картинки лежат в файле один раз — в готовой таблице; в данных только номер
@@ -620,7 +623,7 @@ function render() {
     $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}<td data-l="Ассортимент и цены">${pricesHtml(r)}</td>${linksCell(r)}${shotsCell(r)}</tr>`).join('');
   }
   $('empty').hidden = list.length > 0;
-  $('empty').textContent = !ready ? 'Загрузка…' : db.rows.length ? 'Ничего не найдено.' : 'Пока пусто. Нажмите «Добавить».';
+  $('empty').textContent = !ready ? 'Загрузка…' : db.rows.length ? 'Ничего не найдено.' : viewMode ? (VIEW_HOST && !location.hash ? 'Здесь открываются присланные таблицы. Откройте ссылку целиком.' : 'Записей нет.') : 'Пока пусто. Нажмите «Добавить».';
   $('count').textContent = db.rows.length ? db.rows.length : '';
   // фильтры по тегам
   activeFilters = activeFilters.filter(t => db.tags.includes(t));
@@ -1006,8 +1009,6 @@ async function toDataUrl(u) {
   try { const b = await (await fetch(u)).blob(); return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); } catch (e) { return u; }
 }
 // Ссылка без сервера: записи (без картинок) сжимаются прямо в адрес
-// Ссылки для просмотра ведут на отдельный адрес без имени аккаунта
-const SHARE_BASE = 'https://tbl-lxtfma.pages.dev/';
 async function packHash(obj) {
   const bytes = new TextEncoder().encode(JSON.stringify(obj));
   const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
@@ -1024,8 +1025,7 @@ async function unpackHash(str) {
 $('exLink').onclick = async () => {
   const rows = visibleRows();
   if (!rows.length) return toast('Нечего отправлять');
-  if (!/^https?:$/.test(location.protocol) || window.claude) return toast('Ссылкой можно поделиться, только когда таблица открыта по веб-адресу');
-  toast('Готовлю ссылку…');
+    toast('Готовлю ссылку…');
   const filt = activeFilters.length || $('q').value.trim() ? ' — только то, что сейчас видно с фильтром' : '';
   const n = `${rows.length} ${plural(rows.length, 'запись', 'записи', 'записей')}`;
   const tags = db.tags.filter(t => rows.some(r => r.tags.includes(t)));
@@ -1033,10 +1033,10 @@ $('exLink').onclick = async () => {
   try {
     const out = [];
     for (const r of rows) out.push({ ...plain(r), avatar: await toDataUrl(r.avatar), shots: await Promise.all(r.shots.map(toDataUrl)) });
-    const res = await fetch('api/snap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tags, rows: out, at: Date.now() }) });
+    const res = await fetch(SHARE_BASE + 'api/snap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tags, rows: out, at: Date.now() }) });
     if (!res.ok) throw new Error('http');
     const { id } = await res.json();
-    url = location.origin + location.pathname + '#v=' + id;
+    url = SHARE_BASE + '#v=' + id;
     info = `${n}${filt}. Это копия на сейчас: по ссылке её можно только смотреть, ваши дальнейшие правки туда не попадут.`;
   } catch (e) {
     // нет своего сервера (например, обычный хостинг) — кладём записи в саму ссылку
@@ -1147,7 +1147,13 @@ render();
     $('viewInfo').textContent = 'копия от ' + new Date(EMB.at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     ready = true; render(); return;
   }
+  if (VIEW_HOST && !v && !dh) { // адрес для просмотра без ссылки — ничего не показываем и не храним
+    viewMode = true; document.body.classList.add('viewing'); $('viewbar').hidden = false; $('btnKeep').hidden = true;
+    $('viewInfo').textContent = 'откройте полученную ссылку целиком';
+    ready = true; render(); return;
+  }
   if (v || dh) {
+    if (VIEW_HOST) $('btnKeep').hidden = true;
     viewMode = true; document.body.classList.add('viewing'); $('viewbar').hidden = false;
     try {
       const d = dh ? await unpackHash(dh) : await (await fetch('api/snap/' + v)).json();
