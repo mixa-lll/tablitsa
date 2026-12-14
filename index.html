@@ -197,6 +197,12 @@
   .viewer .prev { left: 14px; } .viewer .next { right: 14px; }
   .viewer .vx { top: calc(20px + env(safe-area-inset-top)); right: 14px; transform: none; }
   [hidden] { display: none !important; }
+  .static .filters, .static .bar .sbox, .static .grip, .static .more, .static .addrow { display: none !important; }
+  .static td, .static tr { filter: none !important; transform: none !important; }
+  .zw { display: inline-block; } .zw .zc { display: none; }
+  .zt:target img { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; max-width: none; max-height: none;
+    object-fit: contain; background: rgba(0,0,0,.92); z-index: 60; border-radius: 0; margin: 0; }
+  .zt:target + .zc { display: block; position: fixed; inset: 0; z-index: 61; }
   .saved { color: var(--muted); font-size: 14px; align-self: center; }
   .viewbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 20px; background: #f3f3f3; border-bottom: 1px solid var(--line); font-size: 15px; }
   .viewbar b { font-weight: 600; }
@@ -541,6 +547,11 @@ const CUR = { USDT: '$', EUR: '€', IDR: 'Rp' }, UNITS = ['г', 'шт'];
 let RATE = 16300; // рупий за 1 $; обновляется из сети, можно поправить руками
 let EUR = 1.08; // долларов за 1 €
 const EMB = window.__EMBED || null; // данные, вшитые в выгруженный HTML-файл
+document.documentElement.classList.remove('static');
+if (EMB) { // картинки лежат в файле один раз — в готовой таблице; в данных только номер
+  const pic = v => { const m = /^@img(\d+)$/.exec(v || ''); if (!m) return v; const el = document.querySelector(`img[data-k="${m[1]}"]`); return el ? el.getAttribute('src') : ''; };
+  (EMB.rows || []).forEach(r => { r.avatar = pic(r.avatar); r.shots = (r.shots || []).map(pic).filter(Boolean); });
+}
 try { RATE = +localStorage.getItem('idrRate') || RATE; EUR = +localStorage.getItem('eurRate') || EUR; } catch (e) {}
 if (EMB) { RATE = EMB.rate || RATE; EUR = EMB.eur || EUR; }
 // Число: понимает «850к», «1.5м», «1,5 млн», «2kk»
@@ -1073,6 +1084,22 @@ $('exHtml').onclick = async () => {
   q('#viewInfo').textContent = 'копия от ' + new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   q('#toast').textContent = ''; q('#toast').className = 'toast';
   q('#q').removeAttribute('value');
+  q('body').removeAttribute('style'); doc.classList.add('static');
+  const pool = new Map();
+  doc.querySelectorAll('#rows img').forEach(i => {
+    const src = i.getAttribute('src') || ''; if (!src.startsWith('data:')) return;
+    if (pool.has(src)) { i.setAttribute('data-k', pool.get(src)); return; }
+    const k = String(pool.size); pool.set(src, k); i.setAttribute('data-k', k);
+  });
+  // повторные картинки внутри файла не нужны дважды: в данных оставляем ссылку на номер
+  data.rows.forEach(r => { if (pool.has(r.avatar)) r.avatar = '@img' + pool.get(r.avatar); r.shots = r.shots.map(u => pool.has(u) ? '@img' + pool.get(u) : u); });
+  // без скриптов: касание — ссылка на сам скриншот (#z…) открывает его на весь экран, касание поверх — закрывает
+  doc.querySelectorAll('#rows img[data-shot]').forEach((i, n) => {
+    const w = document.createElement('span'); w.className = 'zw';
+    const t = document.createElement('a'); t.className = 'zt'; t.id = 'z' + n; t.href = '#z' + n;
+    const c = document.createElement('a'); c.className = 'zc'; c.href = '#_'; c.setAttribute('aria-label', 'Закрыть');
+    i.parentNode.insertBefore(w, i); t.appendChild(i); w.appendChild(t); w.appendChild(c);
+  });
   // статичная таблица — на случай, если файл откроют там, где не работают скрипты
   doc.querySelectorAll('#rows img').forEach(i => { i.removeAttribute('loading'); });
   const js = 'window.__EMBED=' + JSON.stringify(data).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16)) + ';';
