@@ -180,6 +180,60 @@
     .full th:first-child, .full td:first-child { min-width: 160px; max-width: 190px; }
     .full th, .full td { min-width: 130px; }
   }
+  /* Вид «Карточки»: строки таблицы становятся карточками в сетке */
+  .cards thead, .cards tfoot { display: none; }
+  .cards, .cards tbody { display: block; width: auto; }
+  .cards tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 6px 0 16px; }
+  .cards tbody tr { display: flex; flex-direction: column; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .cards tbody tr td { display: block; padding: 0; border: 0; background: none; width: auto !important; }
+  .cards tbody tr:hover td { filter: none; } .cards tbody tr:hover { border-color: #bdbdbd; }
+  .cards td:empty, .cards td:has(> div:empty) { display: none; }
+  .cards .grip { display: none; }
+  .cards .assort { max-width: none; border-top: 1px solid #efefef; padding-top: 8px; }
+  .cards .shots { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cards .shots img { height: 150px; width: 96px; flex: none; border-radius: 10px; }
+  .cards .links { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .cards .links .lk { flex: 1 1 150px; min-height: 42px; }
+  .cards .links .lk .v { flex: 1; display: flex; align-items: center; }
+  @media (max-width: 600px) { .cards tbody { grid-template-columns: minmax(0, 1fr); gap: 10px; } .cards tbody tr { padding: 14px; } .cards .links .lk { flex-basis: 100%; } .cards .shots img { height: 130px; width: 84px; } }
+  .best { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e3f4ea; color: #1e7a45; white-space: nowrap; margin-top: 6px; }
+  /* Вид «Цены»: $ за 1 г (или 1 шт) по каждому товару, дешевле всех подсвечено */
+  .price { table-layout: auto; width: max-content; min-width: 100%; }
+  .price th, .price td { min-width: 150px; max-width: 240px; }
+  .price th:first-child, .price td:first-child { position: sticky; left: 0; z-index: 2; min-width: 210px; max-width: 260px; box-shadow: 1px 0 0 var(--line); }
+  .price th:first-child { background: #fff; }
+  .price tbody tr td:nth-child(odd) { background: #fff; } .price tbody tr td:first-child { background: var(--row); }
+  .price .grip { display: none; }
+  .price th button { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; white-space: normal; }
+  .price th button i { font-style: normal; color: var(--muted); font-weight: 400; font-size: 13px; display: block; }
+  .price th button.on { text-decoration: underline; text-underline-offset: 4px; }
+  .price td.cheap { background: #eef9f2 !important; }
+  .pcell b { font-size: 19px; font-weight: 700; } .pcell .u { color: #888; font-size: 13px; margin-left: 3px; }
+  .pcell .o { display: block; color: #8a8a8a; font-size: 13px; margin-top: 3px; }
+  .pcell .na { color: #c4c4c4; font-size: 14px; } .pcell .np { color: #aaa; font-size: 14px; }
+  .pcell .best { margin: 0 0 0 6px; vertical-align: 3px; }
+  .price tfoot td { background: #fafafa; border-bottom: 0; font-size: 14px; color: #555; padding-top: 12px; padding-bottom: 12px; }
+  .price tfoot td:first-child { position: sticky; left: 0; font-weight: 600; color: var(--text); }
+  #sumbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 4px 0 14px; }
+  #sumbar[hidden] { display: none; }
+  .sc { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; color: var(--text); }
+  .sc.on { border-color: var(--dark); box-shadow: inset 0 0 0 1px var(--dark); }
+  .sc .h { font-size: 14px; color: #555; } .sc .h b { color: var(--text); font-weight: 600; }
+  .sc .v { font-size: 24px; font-weight: 700; margin-top: 4px; } .sc .v span { font-size: 13px; font-weight: 400; color: #666; margin-left: 6px; }
+  .sc .w { font-size: 13px; color: #1e7a45; margin-top: 3px; } .sc .s { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  @media (max-width: 700px) {
+    .price thead, .price tfoot { display: none; }
+    .price, .price tbody, .price tr, .price td { display: block; width: auto !important; min-width: 0 !important; max-width: none !important; }
+    .price tbody tr { border-bottom: 2px solid var(--line); padding: 6px 0 10px; }
+    .price tbody tr td, .price tbody tr td:first-child { position: static; background: none !important; border: 0; box-shadow: none; padding: 6px 4px; }
+    .price td[data-p] { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .price td[data-p]::before { content: attr(data-l); color: #555; font-size: 15px; font-weight: 500; }
+    .price td[data-p] .pcell { text-align: right; }
+    .price td.cheap .pcell b { color: #1e7a45; }
+    .price td.absent { display: none; }
+    .price td[data-l="Ссылки"]:has(> div:empty) { display: none; }
+    #sumbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .sc { padding: 10px 12px; } .sc .v { font-size: 20px; } .sc .s { display: none; } .sc.on { background: #f3f3f3; }
+  }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
   .fshots { display: flex; gap: 10px; flex-wrap: wrap; }
   .fshots .s { position: relative; }
@@ -278,9 +332,11 @@
 <div class="filters" id="filters"></div>
 
 <div class="wrap">
+  <div id="sumbar" hidden></div>
   <div class="scroller"><table id="tbl" class="cmp">
     <thead id="thead"></thead>
     <tbody id="rows"></tbody>
+    <tfoot id="tfoot"></tfoot>
   </table></div>
   <div class="empty" id="empty" hidden>Пока пусто. Нажмите «Добавить».</div>
   <button class="addrow" id="addRow">+ Добавить запись</button>
@@ -378,7 +434,7 @@
 <script>
 const KEY = 'shops-table-v1';
 let db = { tags: [], rows: [] };
-let mode = 'cmp'; try { mode = localStorage.getItem('view') === 'full' ? 'full' : 'cmp'; } catch (e) {}
+let mode = 'cmp', sortTag = null; try { const v = localStorage.getItem('view'); mode = v === 'full' || v === 'price' ? 'price' : v === 'cards' ? 'cards' : 'cmp'; } catch (e) {}
 let viewMode = false, isNew = false, saveT = null;
 let draftPrices = [], draftPw = {};
 let editId = null, draftLinks = [], draftTags = [], draftAva = '', draftShots = [], activeFilters = [];
@@ -630,6 +686,37 @@ function pricesHtml(r) {
     return `<div class="ai"><div class="an">${esc(t)}${pwText(r.pw, t, ps) ? `<small>${pwText(r.pw, t, ps)}</small>` : ''}</div><div class="ap">${ps.length ? ps.map(p =>
       `<div><div class="pl"><b>${esc(fmtPrice(p)) || '—'}</b>${fmtUsd(p) ? ` <em class="usd">${fmtUsd(p)}</em>` : ''}${fmtQty(p) ? `<span> / ${esc(fmtQty(p))}</span>` : ''}</div></div>`).join('') : '<span class="none">цена не указана</span>'}</div></div>`; }).join('')}</div>`;
 }
+// Цена в $ за 1 г (или за 1 шт, если граммов не узнать) — чтобы сравнивать магазины
+function usdOf(p) { const n = num(p.price); if (n == null) return null; return p.cur === 'IDR' ? (RATE ? n / RATE : null) : p.cur === 'EUR' ? n * EUR : n; }
+function unitOf(r, t, base) { // лучшая цена магазина за единицу base ('г' или 'шт')
+  let best = null;
+  r.prices.filter(p => p.tag === t).forEach(p => {
+    const u = usdOf(p); if (u == null) return;
+    const q = num(p.qty) || 1, w = num((r.pw || {})[t]);
+    let v = null;
+    if (p.unit === base) v = u / q;
+    else if (base === 'г' && p.unit === 'шт' && w) v = u / (q * w);
+    else if (base === 'шт' && p.unit === 'г' && w) v = u * w / q;
+    if (v != null && (!best || v < best.v)) best = { v, p };
+  });
+  return best;
+}
+function baseOf(rows, t) { // в чём сравнивать товар: в граммах, если хоть у кого-то цена в граммах
+  return rows.some(r => r.prices.some(p => p.tag === t && p.unit === 'г' && num(p.price) != null)) ? 'г' : 'шт';
+}
+const fmtU = v => '$' + (v >= 100 ? groupNum(Math.round(v)) : v >= 10 ? String(Math.round(v * 10) / 10) : v >= 1 ? String(+v.toFixed(2)) : String(+v.toFixed(3)));
+function priceStats(rows, tags) { // по каждому товару: единица, цены магазинов, минимум, средняя
+  const st = {};
+  tags.forEach(t => {
+    const base = baseOf(rows, t), vals = {};
+    rows.forEach(r => { if (r.tags.includes(t)) { const b = unitOf(r, t, base); if (b) vals[r.id] = b; } });
+    const vs = Object.values(vals).map(b => b.v);
+    const min = vs.length ? Math.min(...vs) : null;
+    st[t] = { base, vals, min, avg: vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null, n: vs.length,
+      cheap: vs.length > 1 ? Object.keys(vals).filter(id => vals[id].v <= min * 1.0001) : [] };
+  });
+  return st;
+}
 function setRate(v, e) { if (v) RATE = v; if (e) EUR = e; try { localStorage.setItem('idrRate', RATE); localStorage.setItem('eurRate', EUR); } catch (er) {} render(); if ($('dlgEdit').classList.contains('open')) renderPrices(); }
 if (!EMB) fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(j => {
   const man = k => { try { return localStorage.getItem(k); } catch (e) {} };
@@ -643,14 +730,33 @@ function render() {
     if (!q) return true;
     return [r.name, ...r.links.map(l => l.type + ' ' + l.value), ...r.tags, ...r.prices.map(p => fmtPrice(p) + ' ' + fmtQty(p))].join(' ').toLowerCase().includes(q);
   });
-  const nameCell = r => `<td data-l="Название"><div class="name"><button class="grip" data-grip aria-label="Перетащить">${ICON.grip}</button>${avaHtml(r)}<div class="t"><b title="${esc(r.name)}">${r.name ? esc(r.name) : '<span style="color:var(--muted)">Без названия</span>'}</b>${meta(r)}</div><button class="more" data-more aria-label="Действия">···</button></div></td>`;
+  const allTags = db.tags.filter(t => list.some(r => r.tags.includes(t)));
+  const cols = mode === 'price' && activeFilters.length ? activeFilters.filter(t => allTags.includes(t)) : allTags;
+  const st = mode === 'cmp' ? {} : priceStats(list, mode === 'price' ? cols : allTags);
+  const bestOf = r => Object.keys(st).filter(t => st[t].cheap.includes(r.id));
+  const nameCell = r => `<td data-l="Название"><div class="name"><button class="grip" data-grip aria-label="Перетащить">${ICON.grip}</button>${avaHtml(r)}<div class="t"><b title="${esc(r.name)}">${r.name ? esc(r.name) : '<span style="color:var(--muted)">Без названия</span>'}</b>${meta(r)}${mode === 'cards' && bestOf(r).length ? `<span class="best">дешевле всех: ${esc(bestOf(r).join(', '))}</span>` : ''}</div><button class="more" data-more aria-label="Действия">···</button></div></td>`;
   const linksCell = r => `<td data-l="Ссылки"><div class="links">${r.links.filter(l => l.value).map(pill).join('')}</div></td>`;
   const shotsCell = r => `<td data-l="Скриншоты"><div class="shots">${r.shots.map((s, i) => `<img src="${esc(s)}" data-shot="${i}" alt="" loading="lazy">`).join('')}</div></td>`;
   $('tbl').className = mode;
-  if (mode === 'full') {
-    const cols = db.tags.filter(t => list.some(r => r.tags.includes(t)));
-    $('thead').innerHTML = `<tr><th>Название</th>${cols.map(t => `<th class="tg">${esc(t)}</th>`).join('')}<th>Ссылки</th><th>Скриншоты</th></tr>`;
-    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}${cols.map(t => `<td data-l="${esc(t)}">${fullCell(r, t)}</td>`).join('')}${linksCell(r)}${shotsCell(r)}</tr>`).join('');
+  $('tfoot').innerHTML = ''; $('sumbar').hidden = mode !== 'price'; $('sumbar').innerHTML = '';
+  if (mode === 'price') {
+    // сортировка: выбранный столбец, иначе последний выбранный тег
+    const sk = cols.includes(sortTag) ? sortTag : activeFilters.length && cols.includes(activeFilters[activeFilters.length - 1]) ? activeFilters[activeFilters.length - 1] : null;
+    if (sk) {
+      const rank = r => { const b = st[sk].vals[r.id]; return b ? b.v : r.tags.includes(sk) ? 1e15 : 2e15; };
+      list.sort((a, b) => rank(a) - rank(b));
+    }
+    const unitTxt = t => st[t].base === 'г' ? 'за 1 г' : 'за 1 шт';
+    $('sumbar').innerHTML = cols.map(t => { const x = st[t], who = x.cheap.map(id => (list.find(r => r.id === id) || {}).name).filter(Boolean);
+      return `<button class="sc ${sk === t ? 'on' : ''}" data-sort="${esc(t)}"><div class="h"><b>${esc(t)}</b> · ${unitTxt(t)}</div>`
+        + (x.n ? `<div class="v">${fmtU(x.min)}<span>${x.n > 1 ? 'средняя ' + fmtU(x.avg) : '1 магазин'}</span></div>${who.length ? `<div class="w">дешевле всех — ${esc(who.join(', '))}</div>` : ''}` : '<div class="v" style="color:#bbb">—</div>')
+        + `<div class="s">${sk === t ? 'отсортировано: дешевле ↑' : 'нажмите — отсортировать'}</div></button>`; }).join('');
+    $('thead').innerHTML = `<tr><th>Название</th>${cols.map(t => `<th class="tg"><button class="${sk === t ? 'on' : ''}" data-sort="${esc(t)}">${esc(t)}${sk === t ? ' ↑' : ''}<i>$ ${unitTxt(t)}</i></button></th>`).join('')}<th>Ссылки</th></tr>`;
+    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}${cols.map(t => priceCell(r, t, st[t])).join('')}${linksCell(r)}</tr>`).join('');
+    $('tfoot').innerHTML = list.length && cols.length ? `<tr><td>Средняя</td>${cols.map(t => `<td>${st[t].n ? fmtU(st[t].avg) + ' <span style="color:#999">' + unitTxt(t) + '</span>' : '—'}</td>`).join('')}<td></td></tr>` : '';
+  } else if (mode === 'cards') {
+    $('thead').innerHTML = '';
+    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}<td data-l="Ассортимент и цены">${pricesHtml(r)}</td>${shotsCell(r)}${linksCell(r)}</tr>`).join('');
   } else {
     $('thead').innerHTML = '<tr><th>Название</th><th>Ассортимент и цены</th><th>Ссылки</th><th>Скриншоты</th></tr>';
     $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}<td data-l="Ассортимент и цены">${pricesHtml(r)}</td>${linksCell(r)}${shotsCell(r)}</tr>`).join('');
@@ -663,7 +769,17 @@ function render() {
   $('filters').innerHTML = db.tags.map(t =>
     `<button class="chip ${activeFilters.includes(t) ? 'on' : ''}" data-f="${esc(t)}">${esc(t)}</button>`).join('')
     + (activeFilters.length ? '<button class="reset" data-reset>Сбросить</button>' : '')
-    + `<span class="seg vsw">${[['cmp', 'Обычный вид'], ['full', 'Полная таблица']].map(([m, l]) => `<button class="${mode === m ? 'on' : ''}" data-view="${m}">${l}</button>`).join('')}</span>`;
+    + `<span class="seg vsw">${[['cmp', 'Таблица'], ['cards', 'Карточки'], ['price', 'Цены']].map(([m, l]) => `<button class="${mode === m ? 'on' : ''}" data-view="${m}">${l}</button>`).join('')}</span>`;
+}
+// Ячейка вида «Цены»: $ за единицу крупно, исходная цена мелко
+function priceCell(r, t, x) {
+  if (!r.tags.includes(t)) return `<td class="absent" data-l="${esc(t)}"><div class="pcell"><span class="na">—</span></div></td>`;
+  const b = x.vals[r.id], cheap = x.cheap.includes(r.id);
+  const ps = r.prices.filter(p => p.tag === t && (p.price || p.qty));
+  const orig = ps.map(p => `${fmtPrice(p)}${fmtQty(p) ? ' / ' + fmtQty(p) : ''}`).filter(Boolean).join(' · ') + (pwText(r.pw, t, ps) ? ' · ' + pwText(r.pw, t, ps) : '');
+  const inner = b ? `<b>${fmtU(b.v)}</b><span class="u">${x.base === 'г' ? 'за 1 г' : 'за 1 шт'}</span>${cheap ? '<span class="best">дешевле всех</span>' : ''}${orig ? `<span class="o">${esc(orig)}</span>` : ''}`
+    : ps.length ? `<span class="np">${esc(orig) || 'цена не указана'}</span>` : '<span class="np">есть, без цены</span>';
+  return `<td data-p data-l="${esc(t)}" class="${cheap ? 'cheap' : ''}"><div class="pcell">${inner}</div></td>`;
 }
 // Ячейка полной таблицы: цены одного товара
 function fullCell(r, t) {
@@ -751,6 +867,8 @@ $('filters').onclick = e => { const vb = e.target.closest('[data-view]');
   const b = e.target.closest('[data-f]'); if (!b) return;
   const t = b.dataset.f; activeFilters = activeFilters.includes(t) ? activeFilters.filter(x => x !== t) : [...activeFilters, t]; render(); };
 $('q').oninput = render;
+const sortClick = e => { const b = e.target.closest('[data-sort]'); if (!b) return; sortTag = sortTag === b.dataset.sort ? null : b.dataset.sort; render(); };
+$('thead').onclick = sortClick; $('sumbar').onclick = sortClick;
 
 // Окна
 const open = id => { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; };
