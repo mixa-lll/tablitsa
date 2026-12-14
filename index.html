@@ -19,7 +19,7 @@
   button { cursor: pointer; }
 
   /* Верхняя панель */
-  .bar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.95);
+  .bar { position: sticky; top: 0; z-index: 5; background: #fff;
     padding: calc(14px + env(safe-area-inset-top)) 20px 14px; border-bottom: 1px solid var(--line);
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .bar h1 { margin: 0 auto 0 0; font-size: 24px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; }
@@ -36,7 +36,7 @@
   .btn.danger { color: var(--danger); }
   .btn:active { transform: scale(.97); }
 
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 0; align-items: center; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; align-items: center; position: sticky; top: var(--barH, 0px); z-index: 4; background: #fff; }
   .filters:empty { display: none; }
   .filters .chip { cursor: pointer; }
   .filters .reset { border: 0; background: none; color: #888; font-size: 14px; padding: 6px 8px; text-decoration: underline; text-underline-offset: 3px; }
@@ -180,60 +180,113 @@
     .full th:first-child, .full td:first-child { min-width: 160px; max-width: 190px; }
     .full th, .full td { min-width: 130px; }
   }
-  /* Вид «Карточки»: строки таблицы становятся карточками в сетке */
+  .fchips { display: contents; }
+  @media (max-width: 700px) {
+    .bar { position: static; }
+    .filters { top: 0; padding: 10px 10px 8px; gap: 8px; box-shadow: 0 6px 12px -10px rgba(0,0,0,.3); }
+    .filters .vsw { order: 1; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+    .filters .vsw button { padding: 9px 0; }
+    .fchips { order: 2; display: flex; gap: 6px; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .fchips::-webkit-scrollbar { display: none; }
+    .fchips .chip { flex: none; }
+    .fchips:empty { display: none; }
+  }
+  /* ===== Вид «Таблица»: рамка со скруглением, шапка прилипает под панелями ===== */
+  .cmp { border-collapse: separate; border-spacing: 0; border: 1px solid #e3e3e3; border-radius: 14px; }
+  .cmp thead th { position: sticky; top: var(--stickH, 0px); z-index: 3; background: #fafafa; border-bottom: 1px solid #e3e3e3;
+    font-size: 13px; color: #8a8a8a; box-shadow: 0 8px 12px -10px rgba(0,0,0,.3); }
+  .cmp thead th:first-child { border-top-left-radius: 13px; } .cmp thead th:last-child { border-top-right-radius: 13px; }
+  .cmp td { border-bottom: 1px solid #ededed; }
+  .cmp tbody tr td:nth-child(odd) { background: none; }
+  .cmp tbody tr:last-child td { border-bottom: 0; }
+  body:not(.m-price) .scroller { overflow: visible; }
+  @media (max-width: 900px) {
+    .cmp { border: 0; border-radius: 0; }
+    .cmp tbody tr { border-bottom: 6px solid #f2f2f2 !important; padding: 8px 0 12px; }
+    .cmp td[data-l]:not(:first-child)::before { font-size: 12px !important; text-transform: uppercase; letter-spacing: .04em; color: #9a9a9a !important; }
+  }
+  /* ===== Вид «Карточки» ===== */
+  body.m-cards, body.m-cards .wrap { background: #f4f4f4; }
   .cards thead, .cards tfoot { display: none; }
   .cards, .cards tbody { display: block; width: auto; }
-  .cards tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 6px 0 16px; }
-  .cards tbody tr { display: flex; flex-direction: column; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .cards tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; align-items: start; padding: 6px 0 16px; }
+  .cards tbody tr { display: flex; flex-direction: column; gap: 14px; background: #fff; border: 1px solid #e3e3e3; border-radius: 16px; padding: 16px; }
   .cards tbody tr td { display: block; padding: 0; border: 0; background: none; width: auto !important; }
-  .cards tbody tr:hover td { filter: none; } .cards tbody tr:hover { border-color: #bdbdbd; }
+  .cards tbody tr:hover td { filter: none; } .cards tbody tr:hover { border-color: #c9c9c9; }
   .cards td:empty, .cards td:has(> div:empty) { display: none; }
-  .cards .grip { display: none; }
-  .cards .assort { max-width: none; border-top: 1px solid #efefef; padding-top: 8px; }
-  .cards .shots { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .cards .shots img { height: 150px; width: 96px; flex: none; border-radius: 10px; }
-  .cards .links { flex-direction: row; flex-wrap: wrap; gap: 8px; }
-  .cards .links .lk { flex: 1 1 150px; min-height: 42px; }
-  .cards .links .lk .v { flex: 1; display: flex; align-items: center; }
-  @media (max-width: 600px) { .cards tbody { grid-template-columns: minmax(0, 1fr); gap: 10px; } .cards tbody tr { padding: 14px; } .cards .links .lk { flex-basis: 100%; } .cards .shots img { height: 130px; width: 84px; } }
-  .best { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: #e3f4ea; color: #1e7a45; white-space: nowrap; margin-top: 6px; }
-  /* Вид «Цены»: $ за 1 г (или 1 шт) по каждому товару, дешевле всех подсвечено */
-  .price { table-layout: auto; width: max-content; min-width: 100%; }
-  .price th, .price td { min-width: 150px; max-width: 240px; }
-  .price th:first-child, .price td:first-child { position: sticky; left: 0; z-index: 2; min-width: 210px; max-width: 260px; box-shadow: 1px 0 0 var(--line); }
-  .price th:first-child { background: #fff; }
-  .price tbody tr td:nth-child(odd) { background: #fff; } .price tbody tr td:first-child { background: var(--row); }
-  .price .grip { display: none; }
-  .price th button { border: 0; background: none; padding: 0; font: inherit; color: var(--text); text-align: left; cursor: pointer; white-space: normal; }
-  .price th button i { font-style: normal; color: var(--muted); font-weight: 400; font-size: 13px; display: block; }
-  .price th button.on { text-decoration: underline; text-underline-offset: 4px; }
-  .price td.cheap { background: #eef9f2 !important; }
-  .pcell b { font-size: 19px; font-weight: 700; } .pcell .u { color: #888; font-size: 13px; margin-left: 3px; }
-  .pcell .o { display: block; color: #8a8a8a; font-size: 13px; margin-top: 3px; }
-  .pcell .na { color: #c4c4c4; font-size: 14px; } .pcell .np { color: #aaa; font-size: 14px; }
-  .pcell .best { margin: 0 0 0 6px; vertical-align: 3px; }
-  .price tfoot td { background: #fafafa; border-bottom: 0; font-size: 14px; color: #555; padding-top: 12px; padding-bottom: 12px; }
-  .price tfoot td:first-child { position: sticky; left: 0; font-weight: 600; color: var(--text); }
-  #sumbar { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 4px 0 14px; }
-  #sumbar[hidden] { display: none; }
-  .sc { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; cursor: pointer; font: inherit; color: var(--text); }
+  .cards .grip, .cards .name small { display: none; }
+  .cards .name { align-items: center; } .cards .ava { width: 52px; height: 52px; font-size: 20px; } .cards .name b { margin-top: 0; font-size: 19px; font-weight: 700; }
+  .cards .assort { max-width: none; }
+  .cards .shots { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cards .shots img { height: 150px; width: 92px; flex: none; border-radius: 10px; }
+  .cards .links { display: none; } .cards .lbs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lb { flex: 1 1 auto; min-width: 0; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 12px;
+    background: var(--c1); color: var(--c3); font-size: 15px; font-weight: 600; text-decoration: none; }
+  .lb svg { width: 16px; height: 16px; flex: none; } .lb small { font-weight: 500; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: none; }
+  .lbs { display: none; }
+  @media (max-width: 600px) {
+    .cards tbody { grid-template-columns: minmax(0, 1fr); gap: 10px; } .cards tbody tr { padding: 14px; gap: 12px; }
+    .cards .shots img { height: 136px; width: 84px; } .cards .ava { width: 46px; height: 46px; font-size: 18px; }
+    .cards .lbs { flex-direction: column; } .lb { flex: none; } .lb small { display: inline; }
+  }
+  .best { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 10px; background: #e3f4ea; color: #1e7a45; white-space: nowrap; margin-top: 4px; }
+  .cards .name .best { margin-top: 6px; }
+  /* ===== Вид «Цены»: таблица на компьютере ===== */
+  body.m-price .scroller { overflow: auto; border: 1px solid #e3e3e3; border-radius: 14px; max-height: calc(100vh - var(--stickH, 0px) - 24px); -webkit-overflow-scrolling: touch; }
+  .price { border-collapse: separate; border-spacing: 0; table-layout: auto; width: max-content; min-width: 100%; }
+  .price th, .price td { padding: 12px 16px; border-bottom: 1px solid #ededed; vertical-align: middle; font-size: 14px; min-width: 150px; background: #fff; }
+  .price thead th { position: sticky; top: 0; z-index: 3; background: #fafafa; color: #555; font-size: 13px; box-shadow: 0 8px 12px -10px rgba(0,0,0,.3); white-space: nowrap; }
+  .price th:first-child, .price td:first-child { position: sticky; left: 0; z-index: 2; min-width: 200px; max-width: 260px; box-shadow: 8px 0 12px -10px rgba(0,0,0,.25); }
+  .price thead th:first-child { z-index: 4; }
+  .price tbody tr td:nth-child(odd) { background: #fff; }
+  .price tbody tr:hover td { filter: none; background: #fcfcfc; }
+  .price th button { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .price th button.on { color: var(--text); } .price th button i { font-style: normal; font-weight: 400; color: #8a8a8a; margin-left: 4px; }
+  .price .pn { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .price .pn .ava { width: 32px; height: 32px; font-size: 14px; }
+  .price td.cheap, .price tbody tr td.cheap { background: #eef9f2; }
+  .pcell .v { font-size: 18px; font-weight: 700; } .pcell .u { font-size: 12px; color: #8a8a8a; margin-left: 3px; }
+  .pcell .o { display: block; font-size: 12px; color: #9a9a9a; margin-top: 2px; white-space: nowrap; }
+  .pcell .na { color: #c9c9c9; } .pcell .np { color: #a8a8a8; }
+  .pcell .best { font-size: 11px; padding: 2px 7px; margin: 0 0 0 6px; vertical-align: 2px; background: #d5f0df; }
+  .price tfoot td { position: sticky; bottom: 0; background: #fafafa; border-bottom: 0; color: #555; box-shadow: 0 -8px 12px -10px rgba(0,0,0,.2); }
+  .price tfoot td:first-child { z-index: 3; font-weight: 600; color: var(--text); }
+  .ics { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ic { display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 600; text-decoration: none;
+    background: var(--c1); color: var(--c3); border: 0; white-space: nowrap; }
+  .ics .ic.x { display: none; } .ics.all .ic.x { display: inline-flex; } .ics.all .icm { display: none; }
+  .icm { background: #eee; color: #444; }
+  #sumbar { display: flex; gap: 12px; margin: 4px 0 16px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; padding-bottom: 2px; }
+  #sumbar .sc { flex: 1 0 230px; }
+  #sumbar[hidden], #plist[hidden] { display: none; }
+  .sc { text-align: left; border: 1px solid #e3e3e3; background: #fff; border-radius: 14px; padding: 14px 16px; cursor: pointer; font: inherit; color: var(--text); }
   .sc.on { border-color: var(--dark); box-shadow: inset 0 0 0 1px var(--dark); }
   .sc .h { font-size: 14px; color: #555; } .sc .h b { color: var(--text); font-weight: 600; }
-  .sc .v { font-size: 24px; font-weight: 700; margin-top: 4px; } .sc .v span { font-size: 13px; font-weight: 400; color: #666; margin-left: 6px; }
-  .sc .w { font-size: 13px; color: #1e7a45; margin-top: 3px; } .sc .s { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .sc .v { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; } .sc .v b { font-size: 26px; } .sc .v span { font-size: 13px; color: #666; }
+  .sc .w { font-size: 13px; color: #1e7a45; margin-top: 2px; } .sc .s { font-size: 12px; color: #9a9a9a; margin-top: 6px; }
+  /* ===== Вид «Цены» на телефоне: выбор позиции сверху, список по цене ===== */
+  #plist { display: none; }
   @media (max-width: 700px) {
-    .price thead, .price tfoot { display: none; }
-    .price, .price tbody, .price tr, .price td { display: block; width: auto !important; min-width: 0 !important; max-width: none !important; }
-    .price tbody tr { border-bottom: 2px solid var(--line); padding: 6px 0 10px; }
-    .price tbody tr td, .price tbody tr td:first-child { position: static; background: none !important; border: 0; box-shadow: none; padding: 6px 4px; }
-    .price td[data-p] { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .price td[data-p]::before { content: attr(data-l); color: #555; font-size: 15px; font-weight: 500; }
-    .price td[data-p] .pcell { text-align: right; }
-    .price td.cheap .pcell b { color: #1e7a45; }
-    .price td.absent { display: none; }
-    .price td[data-l="Ссылки"]:has(> div:empty) { display: none; }
-    #sumbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .sc { padding: 10px 12px; } .sc .v { font-size: 20px; } .sc .s { display: none; } .sc.on { background: #f3f3f3; }
+    body.m-price #sumbar, body.m-price .scroller { display: none; }
+    body.m-price #plist:not([hidden]) { display: block; }
+    body.m-price #filters .fchips { display: none; }
+    body.m-price, body.m-price .wrap { background: #f4f4f4; }
   }
+  .pick { position: sticky; top: var(--stickH, 0px); z-index: 3; background: #f4f4f4; margin: 0 -10px; padding: 10px 10px 8px; }
+  .pick .ch { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity; padding-bottom: 2px; }
+  .pick .ch::-webkit-scrollbar { display: none; }
+  .pick .ch button { flex: none; scroll-snap-align: start; border: 0; border-radius: 18px; padding: 8px 14px; background: #e6e6e6; font-size: 15px; white-space: nowrap; }
+  .pick .ch button.on { background: var(--dark); color: #fff; }
+  .pick .sm { font-size: 13px; color: #555; margin-top: 8px; } .pick .sm b { color: var(--text); }
+  .prow2 { background: #fff; border: 1px solid #e3e3e3; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .prow2.cheap { border: 2px solid #8fd0a8; }
+  .prow2 .hd { display: flex; align-items: center; gap: 10px; } .prow2 .ava { width: 40px; height: 40px; font-size: 16px; }
+  .prow2 .nm { flex: 1; min-width: 0; } .prow2 .nm b { display: block; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .prow2 .nm span { font-size: 12px; color: #9a9a9a; } .prow2.cheap .nm span { color: #1e7a45; font-weight: 600; }
+  .prow2 .pr { text-align: right; flex: none; } .prow2 .pr b { display: block; font-size: 22px; font-weight: 700; } .prow2.cheap .pr b { color: #1e7a45; }
+  .prow2 .pr span { font-size: 12px; color: #8a8a8a; }
+  .prow2 .ics .ic { flex: 1 1 0; justify-content: center; height: 38px; font-size: 14px; } .prow2 .ics .ic.x { display: inline-flex; } .prow2 .icm { display: none; }
+  .pnone { text-align: center; color: #9a9a9a; font-size: 13px; padding: 6px 0 14px; }
   .note { white-space: pre-wrap; overflow-wrap: anywhere; }
   .fshots { display: flex; gap: 10px; flex-wrap: wrap; }
   .fshots .s { position: relative; }
@@ -333,6 +386,7 @@
 
 <div class="wrap">
   <div id="sumbar" hidden></div>
+  <div id="plist" hidden></div>
   <div class="scroller"><table id="tbl" class="cmp">
     <thead id="thead"></thead>
     <tbody id="rows"></tbody>
@@ -603,6 +657,11 @@ function linkUrl(l) {
 }
 const pill = l => { const k = kind(l.type);
   return `<a class="lk ${k.t}" href="${esc(linkUrl(l))}" target="_blank" rel="noopener" title="Открыть ${esc(linkUrl(l))}" onclick="event.stopPropagation()"><span class="k">${ICON[k.icon]}${esc(k.name)}</span><span class="v">${esc(label(l.value))}</span><span class="go">${ICON.go}</span></a>`; };
+// Кнопки ссылок: большие (карточки) и компактные (цены)
+const lbtn = l => { const k = kind(l.type);
+  return `<a class="lb ${k.t}" href="${esc(linkUrl(l))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${ICON[k.icon]}${esc(k.name)}<small>${esc(label(l.value))}</small> ↗</a>`; };
+const icLinks = r => { const ls = r.links.filter(l => l.value); if (!ls.length) return '';
+  return `<div class="ics">${ls.map((l, i) => `<a class="ic ${kind(l.type).t}${i > 1 ? ' x' : ''}" href="${esc(linkUrl(l))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(kind(l.type).name)}</a>`).join('')}${ls.length > 2 ? `<button class="ic icm" data-alllinks>+${ls.length - 2}</button>` : ''}</div>`; };
 // Старые записи (оператор/бот/сайты отдельными полями) → список ссылок
 function norm(r) {
   if (!Array.isArray(r.links)) {
@@ -737,7 +796,8 @@ function render() {
   const nameCell = r => `<td data-l="Название"><div class="name"><button class="grip" data-grip aria-label="Перетащить">${ICON.grip}</button>${avaHtml(r)}<div class="t"><b title="${esc(r.name)}">${r.name ? esc(r.name) : '<span style="color:var(--muted)">Без названия</span>'}</b>${meta(r)}${mode === 'cards' && bestOf(r).length ? `<span class="best">дешевле всех: ${esc(bestOf(r).join(', '))}</span>` : ''}</div><button class="more" data-more aria-label="Действия">···</button></div></td>`;
   const linksCell = r => `<td data-l="Ссылки"><div class="links">${r.links.filter(l => l.value).map(pill).join('')}</div></td>`;
   const shotsCell = r => `<td data-l="Скриншоты"><div class="shots">${r.shots.map((s, i) => `<img src="${esc(s)}" data-shot="${i}" alt="" loading="lazy">`).join('')}</div></td>`;
-  $('tbl').className = mode;
+  $('tbl').className = mode; document.body.classList.remove('m-cmp', 'm-cards', 'm-price'); document.body.classList.add('m-' + mode);
+  $('plist').hidden = mode !== 'price'; $('plist').innerHTML = '';
   $('tfoot').innerHTML = ''; $('sumbar').hidden = mode !== 'price'; $('sumbar').innerHTML = '';
   if (mode === 'price') {
     // сортировка: выбранный столбец, иначе последний выбранный тег
@@ -747,16 +807,34 @@ function render() {
       list.sort((a, b) => rank(a) - rank(b));
     }
     const unitTxt = t => st[t].base === 'г' ? 'за 1 г' : 'за 1 шт';
-    $('sumbar').innerHTML = cols.map(t => { const x = st[t], who = x.cheap.map(id => (list.find(r => r.id === id) || {}).name).filter(Boolean);
+    const nm = id => (list.find(r => r.id === id) || {}).name || '';
+    const plural3 = n => `${n} ${plural(n, 'магазин', 'магазина', 'магазинов')}`;
+    $('sumbar').innerHTML = cols.map(t => { const x = st[t], who = x.cheap.map(nm).filter(Boolean);
       return `<button class="sc ${sk === t ? 'on' : ''}" data-sort="${esc(t)}"><div class="h"><b>${esc(t)}</b> · ${unitTxt(t)}</div>`
-        + (x.n ? `<div class="v">${fmtU(x.min)}<span>${x.n > 1 ? 'средняя ' + fmtU(x.avg) : '1 магазин'}</span></div>${who.length ? `<div class="w">дешевле всех — ${esc(who.join(', '))}</div>` : ''}` : '<div class="v" style="color:#bbb">—</div>')
+        + (x.n ? `<div class="v"><b>${fmtU(x.min)}</b><span>${x.n > 1 ? 'средняя ' + fmtU(x.avg) + ' · ' : ''}${plural3(x.n)}</span></div>${who.length ? `<div class="w">дешевле всех — ${esc(who.join(', '))}</div>` : ''}` : '<div class="v"><b style="color:#bbb">—</b><span>цен нет</span></div>')
         + `<div class="s">${sk === t ? 'отсортировано: дешевле ↑' : 'нажмите — отсортировать'}</div></button>`; }).join('');
-    $('thead').innerHTML = `<tr><th>Название</th>${cols.map(t => `<th class="tg"><button class="${sk === t ? 'on' : ''}" data-sort="${esc(t)}">${esc(t)}${sk === t ? ' ↑' : ''}<i>$ ${unitTxt(t)}</i></button></th>`).join('')}<th>Ссылки</th></tr>`;
-    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}${cols.map(t => priceCell(r, t, st[t])).join('')}${linksCell(r)}</tr>`).join('');
-    $('tfoot').innerHTML = list.length && cols.length ? `<tr><td>Средняя</td>${cols.map(t => `<td>${st[t].n ? fmtU(st[t].avg) + ' <span style="color:#999">' + unitTxt(t) + '</span>' : '—'}</td>`).join('')}<td></td></tr>` : '';
+    $('thead').innerHTML = `<tr><th>Магазин</th>${cols.map(t => `<th><button class="${sk === t ? 'on' : ''}" data-sort="${esc(t)}">${esc(t)}${sk === t ? ' ↑' : ''}<i>$ ${unitTxt(t)}</i></button></th>`).join('')}<th>Связь</th></tr>`;
+    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}"><td data-l="Магазин"><div class="pn">${avaHtml(r)}<span>${r.name ? esc(r.name) : 'Без названия'}</span></div></td>${cols.map(t => priceCell(r, t, st[t])).join('')}<td>${icLinks(r)}</td></tr>`).join('');
+    $('tfoot').innerHTML = list.length && cols.length ? `<tr><td>Средняя</td>${cols.map(t => `<td>${st[t].n ? fmtU(st[t].avg) + `<span class="pcell"><span class="u">${unitTxt(t)}</span></span>` : '—'}</td>`).join('')}<td></td></tr>` : '';
+    // телефон: одна позиция, список по цене
+    const pt = sk || cols[0];
+    if (pt) {
+      const x = st[pt], has = list.filter(r => r.tags.includes(pt));
+      const priced = has.filter(r => x.vals[r.id]).sort((a, b) => x.vals[a.id].v - x.vals[b.id].v), noprice = has.filter(r => !x.vals[r.id]);
+      const without = list.filter(r => !r.tags.includes(pt));
+      const vs = priced.map(r => x.vals[r.id].v);
+      $('plist').innerHTML = `<div class="pick"><div class="ch">${cols.map(t => `<button class="${t === pt ? 'on' : ''}" data-pick="${esc(t)}">${esc(t)}</button>`).join('')}</div>`
+        + `<div class="sm">${plural3(has.length)} · ${unitTxt(pt)}${vs.length ? ` · от <b>${fmtU(Math.min(...vs))}</b>${vs.length > 1 ? ` до <b>${fmtU(Math.max(...vs))}</b> · средняя ${fmtU(x.avg)}` : ''}` : ''}</div></div>`
+        + `<div class="plrows">${[...priced, ...noprice].map(r => { const b = x.vals[r.id], cheap = x.cheap.includes(r.id);
+          const ps = r.prices.filter(p => p.tag === pt && (p.price || p.qty)), orig = ps.map(p => `${fmtPrice(p)}${fmtQty(p) ? ' / ' + fmtQty(p) : ''}`).join(' · ');
+          const sub = cheap ? 'дешевле всех' : b && x.min ? '+' + Math.round((b.v / x.min - 1) * 100) + '%' : 'цена не указана';
+          return `<div class="prow2 ${cheap ? 'cheap' : ''}" data-id="${esc(r.id)}"><div class="hd">${avaHtml(r)}<div class="nm"><b>${esc(r.name || 'Без названия')}</b><span>${sub}</span></div>`
+            + `<div class="pr">${b ? `<b>${fmtU(b.v)}</b><span>${esc(orig)}</span>` : `<span>${esc(orig)}</span>`}</div></div>${icLinks(r)}</div>`; }).join('')}</div>`
+        + (without.length ? `<div class="pnone">Нет позиции ${esc(pt)}: ${esc(without.map(r => r.name || 'без названия').join(', '))}</div>` : '');
+    }
   } else if (mode === 'cards') {
     $('thead').innerHTML = '';
-    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}<td data-l="Ассортимент и цены">${pricesHtml(r)}</td>${shotsCell(r)}${linksCell(r)}</tr>`).join('');
+    $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}<td data-l="Ассортимент и цены">${pricesHtml(r)}</td>${shotsCell(r)}<td data-l="Ссылки"><div class="lbs">${r.links.filter(l => l.value).map(lbtn).join('')}</div></td></tr>`).join('');
   } else {
     $('thead').innerHTML = '<tr><th>Название</th><th>Ассортимент и цены</th><th>Ссылки</th><th>Скриншоты</th></tr>';
     $('rows').innerHTML = list.map(r => `<tr data-id="${esc(r.id)}">${nameCell(r)}<td data-l="Ассортимент и цены">${pricesHtml(r)}</td>${linksCell(r)}${shotsCell(r)}</tr>`).join('');
@@ -766,20 +844,21 @@ function render() {
   $('count').textContent = db.rows.length ? db.rows.length : '';
   // фильтры по тегам
   activeFilters = activeFilters.filter(t => db.tags.includes(t));
-  $('filters').innerHTML = db.tags.map(t =>
+  $('filters').innerHTML = '<span class="fchips">' + db.tags.map(t =>
     `<button class="chip ${activeFilters.includes(t) ? 'on' : ''}" data-f="${esc(t)}">${esc(t)}</button>`).join('')
-    + (activeFilters.length ? '<button class="reset" data-reset>Сбросить</button>' : '')
+    + (activeFilters.length ? '<button class="reset" data-reset>Сбросить</button>' : '') + '</span>'
     + `<span class="seg vsw">${[['cmp', 'Таблица'], ['cards', 'Карточки'], ['price', 'Цены']].map(([m, l]) => `<button class="${mode === m ? 'on' : ''}" data-view="${m}">${l}</button>`).join('')}</span>`;
+  measure();
 }
 // Ячейка вида «Цены»: $ за единицу крупно, исходная цена мелко
 function priceCell(r, t, x) {
-  if (!r.tags.includes(t)) return `<td class="absent" data-l="${esc(t)}"><div class="pcell"><span class="na">—</span></div></td>`;
+  if (!r.tags.includes(t)) return `<td><div class="pcell"><span class="na">—</span></div></td>`;
   const b = x.vals[r.id], cheap = x.cheap.includes(r.id);
   const ps = r.prices.filter(p => p.tag === t && (p.price || p.qty));
   const orig = ps.map(p => `${fmtPrice(p)}${fmtQty(p) ? ' / ' + fmtQty(p) : ''}`).filter(Boolean).join(' · ') + (pwText(r.pw, t, ps) ? ' · ' + pwText(r.pw, t, ps) : '');
-  const inner = b ? `<b>${fmtU(b.v)}</b><span class="u">${x.base === 'г' ? 'за 1 г' : 'за 1 шт'}</span>${cheap ? '<span class="best">дешевле всех</span>' : ''}${orig ? `<span class="o">${esc(orig)}</span>` : ''}`
-    : ps.length ? `<span class="np">${esc(orig) || 'цена не указана'}</span>` : '<span class="np">есть, без цены</span>';
-  return `<td data-p data-l="${esc(t)}" class="${cheap ? 'cheap' : ''}"><div class="pcell">${inner}</div></td>`;
+  const inner = b ? `<span class="v">${fmtU(b.v)}</span><span class="u">${x.base === 'г' ? 'за 1 г' : 'за 1 шт'}</span>${cheap ? '<span class="best">дешевле всех</span>' : ''}${orig ? `<span class="o">${esc(orig)}</span>` : ''}`
+    : `<span class="np">${ps.length ? esc(orig) || 'цена не указана' : 'есть, без цены'}</span>`;
+  return `<td class="${cheap ? 'cheap' : ''}"><div class="pcell">${inner}</div></td>`;
 }
 // Ячейка полной таблицы: цены одного товара
 function fullCell(r, t) {
@@ -867,8 +946,27 @@ $('filters').onclick = e => { const vb = e.target.closest('[data-view]');
   const b = e.target.closest('[data-f]'); if (!b) return;
   const t = b.dataset.f; activeFilters = activeFilters.includes(t) ? activeFilters.filter(x => x !== t) : [...activeFilters, t]; render(); };
 $('q').oninput = render;
+// высоты липких панелей — для шапки таблицы и выбора позиции
+function measure() { const bar = document.querySelector('.bar'), b = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0, f = $('filters').offsetHeight;
+  document.documentElement.style.setProperty('--barH', b + 'px'); document.documentElement.style.setProperty('--stickH', (b + f) + 'px'); }
+addEventListener('resize', measure);
 const sortClick = e => { const b = e.target.closest('[data-sort]'); if (!b) return; sortTag = sortTag === b.dataset.sort ? null : b.dataset.sort; render(); };
 $('thead').onclick = sortClick; $('sumbar').onclick = sortClick;
+document.addEventListener('click', e => { const m = e.target.closest('[data-alllinks]'); if (!m) return; e.stopPropagation(); m.closest('.ics').classList.add('all'); }, true);
+$('plist').onclick = e => {
+  const pk = e.target.closest('[data-pick]');
+  if (pk) { sortTag = pk.dataset.pick; render(); const on = document.querySelector('.pick .ch .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); return; }
+  const rw = e.target.closest('.prow2'); if (rw && !viewMode && !e.target.closest('a,button')) openEdit(rw.dataset.id);
+};
+// свайп по списку — соседняя позиция
+let pSw = null;
+$('plist').addEventListener('touchstart', e => { if (e.target.closest('.pick')) return; const t = e.touches[0]; pSw = { x: t.clientX, y: t.clientY }; }, { passive: true });
+$('plist').addEventListener('touchend', e => {
+  if (!pSw) return; const t = e.changedTouches[0], dx = t.clientX - pSw.x, dy = t.clientY - pSw.y; pSw = null;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+  const bs = [...document.querySelectorAll('.pick .ch button')], i = bs.findIndex(b => b.classList.contains('on'));
+  const nb = bs[i + (dx < 0 ? 1 : -1)]; if (nb) nb.click();
+});
 
 // Окна
 const open = id => { $(id).classList.add('open'); document.body.style.overflow = 'hidden'; };
