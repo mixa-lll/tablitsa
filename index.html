@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Таблица</title>
-<meta name="claude:search" content="Таблица-каталог записей: название с аватаркой, ассортимент тегами с множественным выбором, ссылки разных типов цветными плашками и скриншоты. Записи добавляются через форму, фильтруются по тегам и выгружаются в CSV или JSON. Похоже на простую базу контактов или CRM-список.">
 <style>
   :root {
     --bg: #fff; --row: #f6f6f6; --line: #d9d9d9; --text: #111; --muted: #a3a3a3;
@@ -237,7 +236,7 @@
   .more { margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 8px; border: 1px solid transparent; background: none;
     color: #8a8a8a; font-size: 22px; line-height: 1; padding: 0 0 8px; letter-spacing: 1px; }
   .more:hover, .more:focus-visible { border-color: var(--line); background: #fff; color: var(--text); }
-  body.viewing .more, body.viewing .addrow { display: none; }
+  body.viewing .more, body.viewing .addrow, body.viewing .grip { display: none; }
   tbody tr { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   tbody tr.hold td { background: #ececec !important; transition: background .3s; }
   tbody tr.flash td { animation: flash 1.2s ease-out; }
@@ -334,6 +333,7 @@
   <div class="sheet menu">
     <h2>Экспорт и импорт</h2>
     <button class="btn" id="exLink">Ссылка на таблицу — чтобы открыть у другого человека</button>
+    <button class="btn" id="exHtml">Файл HTML — открывается без интернета и без чужих сайтов</button>
     <button class="btn" id="exCsv">Таблица CSV (Excel, Numbers, Google Таблицы)</button>
     <button class="btn" id="exJson">Полная копия JSON (с аватарками и скриншотами)</button>
     <button class="btn" id="imJson">Загрузить JSON…</button>
@@ -380,7 +380,7 @@ let cloud = null, assets = null, downloads = null, ready = false;
 const synced = new Map(); let syncedTags = '[]';
 let idb = null;
 function openIdb() {
-  return idb ||= new Promise((ok, no) => {
+  return idb = idb || new Promise((ok, no) => {
     const q = indexedDB.open('shops-table', 1);
     q.onupgradeneeded = () => q.result.createObjectStore('kv');
     q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
@@ -538,7 +538,9 @@ function meta(r) {
 const CUR = { USDT: '$', EUR: '€', IDR: 'Rp' }, UNITS = ['г', 'шт'];
 let RATE = 16300; // рупий за 1 $; обновляется из сети, можно поправить руками
 let EUR = 1.08; // долларов за 1 €
+const EMB = window.__EMBED || null; // данные, вшитые в выгруженный HTML-файл
 try { RATE = +localStorage.getItem('idrRate') || RATE; EUR = +localStorage.getItem('eurRate') || EUR; } catch (e) {}
+if (EMB) { RATE = EMB.rate || RATE; EUR = EMB.eur || EUR; }
 // Число: понимает «850к», «1.5м», «1,5 млн», «2kk»
 const num = v => {
   let t = String(v || '').toLowerCase().replace(/\s/g, '').replace(',', '.'), k = 1;
@@ -580,7 +582,7 @@ function pricesHtml(r) {
       `<div><div class="pl"><b>${esc(fmtPrice(p)) || '—'}</b>${fmtUsd(p) ? ` <em class="usd">${fmtUsd(p)}</em>` : ''}${fmtQty(p) ? `<span> / ${esc(fmtQty(p))}</span>` : ''}</div></div>`).join('') : '<span class="none">цена не указана</span>'}</div></div>`; }).join('')}</div>`;
 }
 function setRate(v, e) { if (v) RATE = v; if (e) EUR = e; try { localStorage.setItem('idrRate', RATE); localStorage.setItem('eurRate', EUR); } catch (er) {} render(); if ($('dlgEdit').classList.contains('open')) renderPrices(); }
-fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(j => {
+if (!EMB) fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(j => {
   const man = k => { try { return localStorage.getItem(k); } catch (e) {} };
   const v = j && j.rates && j.rates.IDR, e = j && j.rates && j.rates.EUR;
   setRate(v && !man('idrRateManual') ? Math.round(v) : 0, e && !man('eurRateManual') ? +(1 / e).toFixed(3) : 0); }).catch(() => {});
@@ -984,6 +986,34 @@ $('btnKeep').onclick = async () => {
   const tx = (await openIdb()).transaction('kv', 'readwrite'); tx.objectStore('kv').put(mine, KEY);
   tx.oncomplete = () => { location.hash = ''; location.reload(); };
 };
+// HTML-файл: сама таблица в режиме просмотра + записи внутри, без адресов и сетевых запросов
+$('exHtml').onclick = async () => {
+  const rows = visibleRows();
+  if (!rows.length) return toast('Нечего выгружать');
+  toast('Собираю файл…');
+  const tags = db.tags.filter(t => rows.some(r => r.tags.includes(t)));
+  const out = [];
+  for (const r of rows) { const x = plain(r); delete x.note; x.avatar = await toDataUrl(r.avatar); x.shots = await Promise.all(r.shots.map(toDataUrl)); out.push(x); }
+  const data = { tags, rows: out, at: Date.now(), rate: RATE, eur: EUR };
+  const doc = document.documentElement.cloneNode(true);
+  const q = sel => doc.querySelector(sel);
+  doc.querySelectorAll('#embed, meta[name^="claude"], link[rel~="icon"]').forEach(n => n.remove());
+  doc.querySelectorAll('.open').forEach(n => n.classList.remove('open'));
+  q('body').classList.add('viewing');
+  q('#viewbar').removeAttribute('hidden'); q('#btnKeep').setAttribute('hidden', '');
+  q('#viewInfo').textContent = 'копия от ' + new Date().toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  q('#toast').textContent = ''; q('#toast').className = 'toast';
+  q('#q').removeAttribute('value');
+  // статичная таблица — на случай, если файл откроют там, где не работают скрипты
+  doc.querySelectorAll('#rows img').forEach(i => { i.removeAttribute('loading'); });
+  const js = 'window.__EMBED=' + JSON.stringify(data).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16)) + ';';
+  const main = [...doc.querySelectorAll('script')].pop();
+  const emb = document.createElement('script'); emb.id = 'embed'; emb.textContent = js;
+  main.parentNode.insertBefore(emb, main);
+  const html = '<!DOCTYPE html>\n' + doc.outerHTML;
+  close($('dlgData'));
+  share(`таблица-${stamp()}.html`, html, 'text/html');
+};
 $('exJson').onclick = () => share(`таблица-${stamp()}.json`, JSON.stringify(db, null, 1), 'application/json');
 $('imJson').onclick = () => $('imFile').click();
 $('imFile').onchange = async e => {
@@ -1013,6 +1043,12 @@ render();
 (async () => {
   const v = (location.hash.match(/^#v=([A-Za-z0-9_-]+)$/) || [])[1];
   const dh = (location.hash.match(/^#d=([A-Za-z0-9_-]+)$/) || [])[1];
+  if (EMB) {
+    viewMode = true; document.body.classList.add('viewing'); $('viewbar').hidden = false; $('btnKeep').hidden = true;
+    db = { tags: EMB.tags || [], rows: (EMB.rows || []).map(norm) };
+    $('viewInfo').textContent = 'копия от ' + new Date(EMB.at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    ready = true; render(); return;
+  }
   if (v || dh) {
     viewMode = true; document.body.classList.add('viewing'); $('viewbar').hidden = false;
     try {
