@@ -345,6 +345,7 @@
     <button class="btn" id="exCsv">Таблица CSV (Excel, Numbers, Google Таблицы)</button>
     <button class="btn" id="exJson">Полная копия JSON (с аватарками и скриншотами)</button>
     <button class="btn" id="imJson">Загрузить JSON…</button>
+    <button class="btn" id="btnDups">Убрать повторы (одинаковые магазины)</button>
     <input type="file" id="imFile" accept=".json,application/json" hidden>
     <p class="hint" id="whereHint">JSON — полная копия, её можно загрузить обратно.</p>
     <div class="row-btns"><span class="spacer"></span><button class="btn" data-close>Закрыть</button></div>
@@ -404,6 +405,38 @@ async function localLoad() {
   return { tags: [], rows: [] };
 }
 const plain = r => JSON.parse(JSON.stringify(r));
+// Повторы: одинаковое название и одинаковые ссылки
+const dupKey = r => (r.name || '').trim().toLowerCase().replace(/\s+/g, ' ') + '|' +
+  (r.links || []).map(l => (l.value || '').trim().toLowerCase()).filter(Boolean).sort().join(',');
+const richness = r => (r.avatar ? 1 : 0) + (r.shots || []).length * 2 + (r.prices || []).length * 0.1 + (r.links || []).length * 0.01;
+function findDups() {
+  const groups = new Map();
+  db.rows.forEach(r => { const k = dupKey(r); if (k === '|') return; (groups.get(k) || groups.set(k, []).get(k)).push(r); });
+  return [...groups.values()].filter(g => g.length > 1);
+}
+async function removeDups(silentIfNone) {
+  const groups = findDups();
+  const extra = groups.reduce((n, g) => n + g.length - 1, 0);
+  if (!extra) { if (!silentIfNone) toast('Повторов нет'); return; }
+  if (!await ask(`Найдено повторов: ${extra}. Оставить по одной записи — ту, где есть картинки, — а копии убрать?`, { ok: 'Убрать повторы' })) return;
+  // резервная копия до чистки — на всякий случай
+  try { const tx = (await openIdb()).transaction('kv', 'readwrite'); tx.objectStore('kv').put(plain(db), KEY + '-backup-' + Date.now()); } catch (e) {}
+  const drop = new Set();
+  groups.forEach(g => {
+    const keep = g.slice().sort((a, b) => richness(b) - richness(a) || (a.at || 0) - (b.at || 0))[0];
+    g.forEach(r => {
+      if (r === keep) return;
+      if (!keep.avatar && r.avatar) keep.avatar = r.avatar;
+      if (!keep.shots.length && r.shots.length) keep.shots = r.shots;
+      r.tags.forEach(t => { if (!keep.tags.includes(t)) keep.tags.push(t); });
+      if (!keep.prices.length && r.prices.length) keep.prices = r.prices;
+      Object.keys(r.pw || {}).forEach(t => { if (!keep.pw[t]) keep.pw[t] = r.pw[t]; });
+      drop.add(r);
+    });
+  });
+  db.rows = db.rows.filter(r => !drop.has(r));
+  await save(); render(); toast('Убрано повторов: ' + drop.size);
+}
 async function save() {
   if (!ready || viewMode) return;
   if (!cloud) {
@@ -1064,7 +1097,12 @@ $('btnKeep').onclick = async () => {
   if (!await ask('Добавить эти записи в вашу таблицу на этом устройстве?', { ok: 'Добавить' })) return;
   const mine = await localLoad(); const ids = new Set(mine.rows.map(r => r.id));
   db.tags.forEach(t => { if (!mine.tags.some(x => x.toLowerCase() === t.toLowerCase())) mine.tags.push(t); });
-  db.rows.forEach(r => mine.rows.unshift({ ...r, id: ids.has(r.id) ? uid() : r.id }));
+  db.rows.forEach(r => {
+    const have = mine.rows.find(x => x.id === r.id || dupKey(x) === dupKey(r));
+    if (!have) return mine.rows.unshift({ ...r });
+    if (!have.avatar && r.avatar) have.avatar = r.avatar;
+    if (!(have.shots || []).length && (r.shots || []).length) have.shots = r.shots;
+  });
   const tx = (await openIdb()).transaction('kv', 'readwrite'); tx.objectStore('kv').put(mine, KEY);
   tx.oncomplete = () => { location.hash = ''; location.reload(); };
 };
@@ -1114,6 +1152,7 @@ $('exHtml').onclick = async () => {
 };
 $('exJson').onclick = () => share(`таблица-${stamp()}.json`, JSON.stringify(db, null, 1), 'application/json');
 $('imJson').onclick = () => $('imFile').click();
+$('btnDups').onclick = () => { close($('dlgData')); removeDups(); };
 $('imFile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
@@ -1174,6 +1213,7 @@ render();
   }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   db = await localLoad(); db.rows.forEach(norm); ready = true; render();
+  if (findDups().length) setTimeout(() => removeDups(true), 400);
   $('whereHint').textContent = 'Данные хранятся в этом браузере. JSON — чтобы перенести их на другое устройство.';
 })();
 </script>
